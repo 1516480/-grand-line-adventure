@@ -3,6 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#092b45">
+<meta name="theme-color" content="#092b43">
 <title>伟大航路：冒险启程</title>
 <style>
+:root{--navy:#092b43;--blue:#12617b;--gold:#e9bd64;--paper:#fff8e6;--ink:#17394a;--muted:#806b4c;--red:#c95436}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#08283e,#14536a 55%,#607b65);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--ink);min-height:100vh}
+header{text-align:center;color:#fff4ce;padding:25px 16px 18px}header .eyebrow{letter-spacing:4px;font-size:12px;color:#f2d58b}h1{font-size:clamp(27px,7vw,38px);margin:10px 0 5px;text-shadow:2px 3px #8c4b2d}header p{margin:0;color:#e8f2ef}
+.wrap{max-width:760px;margin:auto;padding:0 13px 32px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 13px}.stat{background:#eee2c8;border-radius:15px;padding:10px 4px;text-align:center;box-shadow:inset 0 -3px #d7c7a5}.stat b{display:block;font-size:23px;color:#12465d}.stat small{font-size:12px}
+.card{background:var(--paper);border:5px solid #8b5b34;border-radius:27px;padding:20px 17px;margin-bottom:15px;box-shadow:0 7px 0 #553d2b}
+.chapter{color:#9a6333;font-weight:800;letter-spacing:1px;font-size:14px}.card h2{font-size:23px;line-height:1.35;margin:8px 0 12px}.story{font-size:17px;line-height:1.85;white-space:pre-line;margin:10px 0 18px}
+.actions{display:grid;gap:10px}.btn{width:100%;border:0;border-radius:16px;padding:15px 13px;background:#12617b;color:white;font-size:16px;font-weight:750;text-align:left;box-shadow:0 4px 0 #083c53;cursor:pointer}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #083c53}.btn.gold{background:#b8792d;box-shadow:0 4px 0 #70441f}.btn.red{background:#b64b38;box-shadow:0 4px 0 #753023}.btn.secondary{background:#e8ddc5;color:#294452;box-shadow:0 4px 0 #c5b18b}
+.note{font-size:13px;color:#806e53;line-height:1.7;margin:14px 0 0}.log{min-height:90px;max-height:220px;overflow:auto;background:#f0e5ca;border-radius:14px;padding:12px;font-size:14px;line-height:1.65}.log p{margin:0 0 7px}.tag{display:inline-block;border-radius:20px;background:#e8d5ad;padding:4px 9px;margin:3px;font-size:12px}.bar{height:10px;background:#d8c9aa;border-radius:20px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:#d65c3b;width:100%}.footer{text-align:center;color:#e4e8d8;font-size:12px;padding:10px}
+.hidden{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .btn{flex:1;min-width:130px}
+@media(min-width:600px){.card{padding:25px 28px}.story{font-size:18px}.btn{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="eyebrow">GRAND LINE · INTERACTIVE ADVENTURE</div><h1>伟大航路：冒险启程</h1><p>一场关于勇气、伙伴与宝藏的海上冒险</p></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><small>❤️ 体力</small><b id="hp">5</b><div class="bar"><span id="hpbar"></span></div></div>
+ <div class="stat"><small>💰 贝里</small><b id="money">20</b></div>
+ <div class="stat"><small>🤝 伙伴</small><b id="crew">0</b></div>
+ <div class="stat"><small>⭐ 声望</small><b id="fame">0</b></div>
+</section>
+<section class="card">
+ <div class="chapter" id="chapter">序章 · 启航之日</div>
+ <h2 id="title">你的冒险，从这里开始</h2>
+ <div class="story" id="story">海风吹起船帆。你得到一张残缺的航海图，传说伟大航路尽头藏着改变世界的宝藏。\n\n你要招募伙伴、收集线索、战胜挑战，成为真正的海上冒险家！</div>
+ <div class="actions" id="actions"></div>
+ <p class="note" id="hint">提示：不同选择会影响体力、贝里、伙伴和剧情。请谨慎决定。</p>
+</section>
+<section class="card">
+ <div class="chapter">📜 冒险日志</div>
+ <div class="row" style="justify-content:space-between"><strong>旅程记录</strong><span class="tag" id="progress">0 / 8 章</span></div>
+ <div class="log" id="log"><p>📖 你的旅程即将开始……</p></div>
+ <p class="note">背包：<span id="bag">空空如也</span></p>
+</section>
+<section class="card">
+ <div class="chapter">🧭 航海状态</div>
+ <div class="row"><span class="tag" id="maptag">航海图：未获得</span><span class="tag" id="keytag">古代钥匙：未获得</span><span class="tag" id="shiptag">船只：小木船</span></div>
+ <p class="note">目标：集齐关键线索，前往终点岛，挑战守宝者。</p>
+ <div class="row"><button class="btn secondary" onclick="restart()">↻ 重新开始</button><button class="btn secondary" onclick="saveGame()">💾 保存进度</button><button class="btn secondary" onclick="loadGame()">📂 读取进度</button></div>
+</section>
+<div class="footer">原创海盗冒险文字游戏原型 · 非官方作品</div>
+</main>
+<script>
+const initial=()=>({hp:5,money:20,crew:0,fame:0,chapter:0,stage:"start",map:false,key:false,ship:false,medkit:0,compass:false,won:false,log:["📖 你的旅程即将开始……"]});
+let s=initial();
+const $=id=>document.getElementById(id);
+function say(t){s.log.unshift(t);s.log=s.log.slice(0,18);$("log").innerHTML=s.log.map(x=>"<p>"+x+"</p>").join("")}
+function update(){
+ $("hp").textContent=s.hp;$("money").textContent=s.money;$("crew").textContent=s.crew;$("fame").textContent=s.fame;
+ $("hpbar").style.width=Math.max(0,s.hp)/5*100+"%";$("progress").textContent=Math.min(s.chapter,8)+" / 8 章";
+ $("maptag").textContent="航海图："+(s.map?"已获得":"未获得");$("keytag").textContent="古代钥匙："+(s.key?"已获得":"未获得");$("shiptag").textContent="船只："+(s.ship?"修好的帆船":"小木船");
+ let items=[];if(s.medkit)items.push("急救包×"+s.medkit);if(s.compass)items.push("指南针");$("bag").textContent=items.join("、")||"空空如也";
+}
+function show(ch,t,story,opts,hint="每一次选择都会影响你的旅程。"){
+ $("chapter").textContent=ch;$("title").textContent=t;$("story").textContent=story;$("hint").textContent=hint;
+ $("actions").innerHTML="";
+ opts.forEach(o=>{let b=document.createElement("button");b.className="btn "+(o.kind||"");b.textContent=o.text;b.onclick=o.go;$("actions").appendChild(b)});
+ update();window.scrollTo({top:0,behavior:"smooth"});
+}
+function act(fn){return ()=>{fn();update()}}
+function gameOver(){show("冒险中止","你需要休整！","体力耗尽，暂时无法继续航行。幸好冒险还可以重新开始。",[{text:"重新开始冒险",kind:"gold",go:restart}],"小提示：港口可以购买补给，遇到危险时也可以选择撤退。")}
+function start(){show("第一章 · 风起东海","启航！目标是伟大航路","清晨，海风吹起了草帽。前方有三条航线：热闹港口、神秘小岛和风暴边缘。选择你的第一步！",[
+{text:"⚓ 前往热闹的港口，打听情报",go:()=>{s.money+=10;s.fame++;s.chapter=1;s.stage="port";say("⚓ 你在港口打听到终点岛的传闻，获得10贝里。");port()}},
+{text:"🏝️ 登上附近的小岛，寻找补给",go:()=>{s.medkit++;s.chapter=1;s.stage="island";say("🏝️ 你找到一个急救包。");island()}},
+{text:"🌊 驶向风暴边缘，寻找刺激",go:()=>{s.hp--;s.fame+=2;s.chapter=1;s.stage="storm";say("🌊 风暴考验了你的勇气，体力减少1点，声望增加。");if(s.hp<=0)gameOver();else storm()}}
+])}
+function port(){show("第二章 · 港口的秘密","热闹港口的委托","酒馆老板告诉你：有人见过一张古老航海图。一个神秘航海士愿意加入，但需要一点路费。",[
+{text:"🤝 花15贝里邀请航海士加入",go:()=>{if(s.money>=15){s.money-=15;s.crew++;s.compass=true;s.fame++;say("🤝 航海士加入队伍，并送你一枚指南针！");market()}else{say("💬 贝里不够，航海士暂时不加入。");market()}}},
+{text:"🗣️ 帮酒馆老板送信，换取线索",go:()=>{s.fame+=2;s.map=true;s.chapter=2;say("📜 你完成委托，得到残缺航海图和声望。");market()}},
+{text:"↩️ 不接委托，直接离开",kind:"secondary",go:()=>{s.chapter=2;say("你决定先保存体力。");market()}}
+])}
+function island(){show("第二章 · 雾中小岛","遗迹里的选择","岛上有一座古老遗迹。石门旁刻着奇怪符号，草丛里似乎藏着东西。",[
+{text:"🔎 仔细研究石门符号",go:()=>{s.map=true;s.fame++;s.chapter=2;say("🗺️ 你读懂符号，得到航海图线索。");islandAfter()}},
+{text:"🌿 搜索草丛里的物资",go:()=>{s.money+=12;s.chapter=2;say("💰 你找到12贝里。");islandAfter()}},
+{text:"🏃 暂时离开小岛",kind:"secondary",go:()=>{s.chapter=2;islandAfter()}}
+])}
+function islandAfter(){show("第三章 · 离开小岛","海面出现了船影","一艘破旧海盗船停在海湾。船员似乎遇到了麻烦。",[
+{text:"🛠️ 帮他们修船，结交伙伴",go:()=>{s.crew++;s.ship=true;s.fame++;say("🛠️ 你帮助船员修船，获得伙伴和一艘帆船！");crossroads()}},
+{text:"🎒 交换补给，继续前进",go:()=>{s.medkit++;s.money+=5;say("🎒 你换到急救包和5贝里。");crossroads()}},
+{text:"⛵ 不停留，继续航行",kind:"secondary",go:crossroads}
+])}
+function storm(){show("第二章 · 风暴试炼","巨浪挡住航路","乌云压低，巨浪拍打船身。你必须做出选择。",[
+{text:"🧭 顺着风向调整船帆",go:()=>{s.hp=Math.min(5,s.hp+1);s.fame++;s.chapter=2;say("🧭 你稳住船只，恢复1点体力。");crossroads()}},
+{text:"💪 冒险冲过巨浪",go:()=>{s.hp-=2;s.money+=20;s.fame+=2;s.chapter=2;say("💥 你冲过风暴，找到漂流物资，但损失2点体力。");if(s.hp<=0)gameOver();else crossroads()}},
+{text:"↩️ 暂时撤退",kind:"secondary",go:()=>{s.chapter=2;say("你选择避开风暴。");crossroads()}}
+])}
+function market(){show("第三章 · 补给与线索","出发前的最后准备","港口商人摆出补给。前方航程很长，准备充分会更容易成功。",[
+{text:"🩹 花10贝里购买急救包",go:()=>{if(s.money>=10){s.money-=10;s.medkit++;say("🩹 买到一个急救包。")}else say("贝里不足，买不起急救包。");crossroads()}},
+{text:"🗺️ 花15贝里购买航海图",go:()=>{if(s.money>=15){s.money-=15;s.map=true;say("🗺️ 你买到航海图！")}else say("贝里不足，买不起航海图。");crossroads()}},
+{text:"⛵ 整理行装，直接出发",kind:"secondary",go:crossroads}
+])}
+function crossroads(){show("第四章 · 伟大航路入口","三条航线汇聚之处","你来到伟大航路入口。海面上有一座灯塔，远处则传来守卫的号角。",[
+{text:"🗼 登上灯塔，寻找终点方向",go:()=>{s.map=true;s.fame+=2;s.chapter=4;say("🗼 你从灯塔确认了终点岛方向。");guardian()}},
+{text:"🛡️ 帮助遇险船只",go:()=>{s.crew++;s.hp=Math.min(5,s.hp+1);s.chapter=4;say("🛡️ 一名勇敢的船员加入你，体力恢复1点。");guardian()}},
+{text:"🌊 沿着暗流前进",go:()=>{s.money+=15;s.hp--;s.chapter=4;say("🌊 你发现漂流物资，获得15贝里，但损失1点体力。");if(s.hp<=0)gameOver();else guardian()}}
+])}
+function guardian(){show("第五章 · 守门人的考验","通往终点岛的试炼","守门人拦住你的船：只有证明勇气、智慧与伙伴情谊的人，才有资格继续前进。",[
+{text:"⚔️ 正面迎战守门人",go:()=>{let power=s.crew+s.fame+(s.ship?2:0);if(power>=4){s.fame+=2;s.chapter=5;say("⚔️ 你和伙伴配合默契，成功通过试炼！");treasureGate()}else{s.hp-=2;s.fame++;say("⚔️ 你勉强通过试炼，但损失2点体力。");if(s.hp<=0)gameOver();else treasureGate()}}},
+{text:"🧩 用航海图证明你知道方向",go:()=>{if(s.map){s.fame+=2;s.chapter=5;say("🧩 守门人认可你的智慧，放你通行。");treasureGate()}else{s.hp--;say("你没有航海图，守门人不相信你。体力减少1点。");if(s.hp<=0)gameOver();else guardian()}}},
+{text:"🤝 请求伙伴一起谈判",go:()=>{if(s.crew>0){s.fame++;s.chapter=5;say("🤝 伙伴的真诚打动守门人，你通过了。");treasureGate()}else{say("你还没有伙伴，谈判失败。");s.hp--;if(s.hp<=0)gameOver();else guardian()}}}
+])}
+function treasureGate(){show("第六章 · 古代遗迹","最后一道门","终点岛的遗迹大门紧闭。门上有钥匙孔，旁边刻着提示：真正的宝藏，需要勇气与信任。",[
+{text:"🗝️ 寻找遗迹附近的古代钥匙",go:()=>{s.key=true;s.fame++;say("🗝️ 你在石像底座找到古代钥匙。");finalChallenge()}},
+{text:"🔨 尝试强行打开大门",go:()=>{s.hp-=2;s.money+=10;say("🔨 大门被打开一条缝，但你受伤了。");if(s.hp<=0)gameOver();else finalChallenge()}},
+{text:"🧭 用航海图寻找侧门",go:()=>{if(s.map){s.key=true;say("🧭 航海图标出了侧门，你找到钥匙。");finalChallenge()}else{say("没有航海图，找不到侧门。");s.hp--;if(s.hp<=0)gameOver();else treasureGate()}}}
+])}
+function finalChallenge(){show("第七章 · 最终挑战","守宝者出现了！","巨大的石像守宝者苏醒。它提出最后的挑战：你必须带着伙伴与线索，证明自己为何追寻宝藏。",[
+{text:"⚔️ 与伙伴并肩作战",go:()=>{let p=s.hp+s.crew*2+s.fame+(s.key?2:0);if(p>=9){s.won=true;s.chapter=8;s.fame+=3;say("🏆 你和伙伴合力击败守宝者！");ending()}else{s.hp-=2;say("战斗十分艰难，你受到重创。");if(s.hp<=0)gameOver();else finalChallenge()}}},
+{text:"🗣️ 告诉守宝者你想守护伙伴",go:()=>{if(s.crew>=1&&s.fame>=2){s.won=true;s.chapter=8;s.fame+=3;say("💛 守宝者被你的信念打动，认可了你！");ending()}else{s.hp--;say("守宝者认为你的信念还不够坚定。");if(s.hp<=0)gameOver();else finalChallenge()}}},
+{text:"🗝️ 使用古代钥匙开启封印",go:()=>{if(s.key){s.won=true;s.chapter=8;s.fame+=2;say("🗝️ 古代钥匙打开封印，你通过了最后考验！");ending()}else{say("你还没有古代钥匙。");treasureGate()}}}
+])}
+function ending(){show("最终章 · 伟大航路的尽头", "你找到了属于自己的宝藏！", "遗迹深处没有金银堆成的山，而是一段关于自由、勇气与伙伴的古老记录。你终于明白：真正的宝藏，是一路上并肩同行的人，以及永不放弃的梦想。\\n\\n恭喜你完成冒险！\\n最终声望："+s.fame+" · 伙伴："+s.crew+" · 剩余体力："+s.hp,[
+{text:"🏆 再玩一次，尝试不同路线",kind:"gold",go:restart},
+{text:"📜 查看冒险记录",kind:"secondary",go:()=>show("冒险完成","你的航海档案","章节进度：8/8\\n声望："+s.fame+"\\n伙伴："+s.crew+"\\n贝里："+s.money+"\\n体力："+s.hp, [{text:"重新开始",kind:"gold",go:restart}])}
+],"你已完成本次冒险。不同路线会带来不同的资源与结局体验。")}
+function restart(){s=initial();say("🔁 新的航程开始了！");start()}
+function saveGame(){try{localStorage.setItem("grandLineSaveV2",JSON.stringify(s));say("💾 进度已保存在这台设备上。");update()}catch(e){say("当前浏览器不支持保存进度。")}}
+function loadGame(){try{let v=localStorage.getItem("grandLineSaveV2");if(!v){say("还没有保存记录。");return}s=JSON.parse(v);say("📂 已读取上次保存的进度。");if(s.won)ending();else if(s.stage==="start")start();else show("读取进度","欢迎回来","进度已读取。点击继续冒险。",[{text:"继续旅程",kind:"gold",go:()=>{if(s.chapter<2)port();else if(s.chapter<4)crossroads();else guardian()}}]);update()}catch(e){say("读取失败，请重新开始。")}}
+start();
+</script>
+</body></html>
